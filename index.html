@@ -3,187 +3,128 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MC Server Advertiser — Mini App</title>
+  <title>KILLER // MC Server App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <style>
     :root {
-      --bg: #0b0b0d;
-      --card: #141418;
-      --text: #ffffff;
-      --muted: #b3b3bd;
-      --accent: #ff0055;
-      --border: #26262e;
+      --bg: #09090b;
+      --card: #121216;
+      --line: #27272f;
+      --white: #ffffff;
+      --muted: #a1a1aa;
+      --red: #ff0055;
+      --red-dark: #b91c1c;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 18px;
-    }
-    .wrap {
-      max-width: 520px;
-      margin: 0 auto;
-      display: grid;
-      gap: 14px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, rgba(255,0,85,0.16), transparent 45%), var(--bg);
+      color: var(--white);
       padding: 16px;
     }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 20px;
-      letter-spacing: 0.4px;
+    .wrap { max-width: 480px; margin: 0 auto; display: grid; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
     }
-    p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.5;
-    }
-    .pill {
+    .badge {
       display: inline-block;
-      margin-top: 10px;
+      font-size: 11px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--red);
+      border: 1px solid rgba(255,0,85,0.4);
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(255, 0, 85, 0.16);
-      border: 1px solid var(--accent);
-      color: #ff6b9d;
-      font-size: 12px;
+      margin-bottom: 10px;
     }
-    button {
+    h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: 0.5px; }
+    p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .stat {
+      background: #0b0b0e;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat b { display: block; font-size: 16px; color: var(--white); }
+    .stat span { font-size: 11px; color: var(--muted); }
+    .btn {
       width: 100%;
       border: 0;
       border-radius: 12px;
       padding: 13px 16px;
-      font-size: 15px;
       font-weight: 700;
+      font-size: 14px;
       cursor: pointer;
-      background: var(--accent);
-      color: #fff;
     }
-    button.secondary {
-      background: #1f1f27;
-      border: 1px solid var(--border);
-      margin-top: 10px;
+    .btn-red {
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: var(--white);
     }
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
+    .btn-ghost {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid var(--line);
+      margin-top: 8px;
     }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 10px;
-    }
+    .status { font-size: 12px; color: var(--muted); margin-top: 10px; min-height: 18px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <h1>MC SERVER ADVERTISER</h1>
-      <p>Reklama ko‘rib, botdagi balansingizga Gold oling. Blok ID: <b>68955</b>.</p>
-      <div class="pill" id="userBadge">Telegram tekshirilmoqda...</div>
-    </div>
-
-    <div class="card">
-      <h1>Rewarded Reklama</h1>
-      <p>Reklama oxirigacha ko‘rilsa, bir martalik tasdiq kodi (nonce) botga yuboriladi.</p>
-      <div style="margin-top:12px;">
-        <button id="rewardBtn" type="button">Reklama ko‘rish (+Gold)</button>
-      </div>
-      <div class="row">
-        <span>Platform: 63836</span>
-        <span id="statusText">Tayyor</span>
+      <div class="badge">KILLER // PROTOCOL</div>
+      <h1>MC SERVER HUB</h1>
+      <p>Minimalist qora-oq-qizil interfeys. Reklama ko‘ring va botdagi Gold balansingizni oshiring.</p>
+      <div class="stats">
+        <div class="stat"><b id="uid">—</b><span>USER ID</span></div>
+        <div class="stat"><b>68955</b><span>BLOCK ID</span></div>
+        <div class="stat"><b>+10G</b><span>REWARD</span></div>
       </div>
     </div>
 
     <div class="card">
-      <button id="closeBtn" class="secondary" type="button">Botga qaytish</button>
+      <button class="btn btn-red" id="claimBtn">REKLAMA KO'RISH (+GOLD)</button>
+      <button class="btn btn-ghost" id="closeBtn">BOTGA QAYTISH</button>
+      <div class="status" id="status"></div>
     </div>
   </div>
 
   <script>
-    const ADSGRAM_BLOCK_ID = "68955";
     const tg = window.Telegram && window.Telegram.WebApp;
-
-    const statusEl = document.getElementById("statusText");
-    const rewardBtn = document.getElementById("rewardBtn");
-    const closeBtn = document.getElementById("closeBtn");
-
     if (tg) {
       tg.ready();
       tg.expand();
       const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      document.getElementById("userBadge").textContent = u
-        ? `User: ${u.username ? "@" + u.username : u.first_name} (ID: ${u.id})`
-        : "Telegram WebApp faol";
-    } else {
-      document.getElementById("userBadge").textContent = "Brauzer rejimi (Telegram tashqarisida)";
+      if (u && u.id) document.getElementById("uid").textContent = u.id;
     }
-
-    function makeNonce() {
-      if (window.crypto && crypto.randomUUID) {
-        return crypto.randomUUID().replace(/-/g, "");
-      }
-      return `${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+    function randomNonce() {
+      const arr = new Uint8Array(12);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, b => b.toString(16).padStart(2, "0")).join("");
     }
-
-    const AdController = window.Adsgram && window.Adsgram.init
-      ? window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID })
-      : null;
-
-    rewardBtn.addEventListener("click", async () => {
-      if (!tg) {
-        statusEl.textContent = "Faqat Telegram ichida ishlaydi";
+    document.getElementById("claimBtn").addEventListener("click", () => {
+      const st = document.getElementById("status");
+      if (!tg || !tg.initData) {
+        st.textContent = "Telegram ichidagi Menu tugmasi orqali oching.";
         return;
       }
-      if (!AdController) {
-        statusEl.textContent = "AdsGram SDK yuklanmadi";
-        return;
-      }
-
-      rewardBtn.disabled = true;
-      statusEl.textContent = "Reklama ochilmoqda...";
-
-      try {
-        const result = await AdController.show();
-        if (result && result.done === false) {
-          statusEl.textContent = "Reklama oxirigacha ko‘rilmadi";
-          rewardBtn.disabled = false;
-          return;
-        }
-
-        const payload = {
-          action: "adsgram_reward",
-          block_id: ADSGRAM_BLOCK_ID,
-          nonce: makeNonce(),
-          ts: Math.floor(Date.now() / 1000)
-        };
-
-        statusEl.textContent = "Botga yuborilmoqda...";
-        tg.sendData(JSON.stringify(payload));
-        tg.close();
-      } catch (err) {
-        statusEl.textContent = "Bekor qilindi yoki xato";
-        rewardBtn.disabled = false;
-      }
+      const payload = {
+        action: "adsgram_reward",
+        block_id: "68955",
+        nonce: randomNonce(),
+        ts: Math.floor(Date.now() / 1000)
+      };
+      tg.sendData(JSON.stringify(payload));
+      st.textContent = "Tasdiq kodi botga yuborildi...";
     });
-
-    closeBtn.addEventListener("click", () => {
-      if (tg) {
-        tg.sendData(JSON.stringify({ action: "mini_app_opened", nonce: makeNonce() }));
-        tg.close();
-      } else {
-        statusEl.textContent = "Faqat Telegram ichida yopiladi";
-      }
+    document.getElementById("closeBtn").addEventListener("click", () => {
+      if (tg) tg.close();
     });
   </script>
 </body>
