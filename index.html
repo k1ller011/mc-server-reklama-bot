@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MC Server Advertiser — Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --card: #141418;
+      --text: #ffffff;
+      --muted: #b3b3bd;
+      --accent: #ff0055;
+      --border: #26262e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      letter-spacing: 0.4px;
+    }
+    p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .pill {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 0, 85, 0.16);
+      border: 1px solid var(--accent);
+      color: #ff6b9d;
+      font-size: 12px;
+    }
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>MC SERVER ADVERTISER</h1>
+      <p>Telegram Mini App oynasi. Pastdagi tugma orqali botga signal yuborishingiz mumkin.</p>
+      <div class="pill" id="userBadge">Telegram tekshirilmoqda...</div>
+    </div>
+
+    <div class="card">
+      <h1>Reklama / AdsGram bloki</h1>
+      <p>Agar AdsGram’dan tayyor HTML/JS skript olsangiz, shu blok ichiga joylashtirasiz.</p>
+      <div id="adsgram-slot" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card">
+      <button id="sendBtn" type="button">Botga qaytish</button>
+      <div class="row">
+        <span>URL: Pages</span>
+        <span id="statusText">Tayyor</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      document.getElementById("userBadge").textContent = u
+        ? `User: ${u.username ? "@" + u.username : u.first_name} (ID: ${u.id})`
+        : "Telegram WebApp faol";
+    } else {
+      document.getElementById("userBadge").textContent = "Brauzer rejimi (Telegram tashqarisida)";
+    }
+
+    document.getElementById("sendBtn").addEventListener("click", () => {
+      if (tg) {
+        tg.sendData(JSON.stringify({ action: "mini_app_opened" }));
+        tg.close();
+      } else {
+        document.getElementById("statusText").textContent = "Faqat Telegram ichida yopiladi";
+      }
+    });
+  </script>
+</body>
+</html>
