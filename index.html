@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MC Server Advertiser — Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <style>
     :root {
       --bg: #0b0b0d;
@@ -66,12 +67,21 @@
       background: var(--accent);
       color: #fff;
     }
+    button.secondary {
+      background: #1f1f27;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
     .row {
       display: flex;
       justify-content: space-between;
       font-size: 13px;
       color: var(--muted);
-      margin-top: 8px;
+      margin-top: 10px;
     }
   </style>
 </head>
@@ -79,27 +89,35 @@
   <div class="wrap">
     <div class="card">
       <h1>MC SERVER ADVERTISER</h1>
-      <p>Telegram Mini App oynasi. Pastdagi tugma orqali botga signal yuborishingiz mumkin.</p>
+      <p>Reklama ko‘rib, botdagi balansingizga Gold oling. Blok ID: <b>68955</b>.</p>
       <div class="pill" id="userBadge">Telegram tekshirilmoqda...</div>
     </div>
 
     <div class="card">
-      <h1>Reklama / AdsGram bloki</h1>
-      <p>Agar AdsGram’dan tayyor HTML/JS skript olsangiz, shu blok ichiga joylashtirasiz.</p>
-      <div id="adsgram-slot" style="margin-top:12px;"></div>
+      <h1>Rewarded Reklama</h1>
+      <p>Reklama oxirigacha ko‘rilsa, bir martalik tasdiq kodi (nonce) botga yuboriladi.</p>
+      <div style="margin-top:12px;">
+        <button id="rewardBtn" type="button">Reklama ko‘rish (+Gold)</button>
+      </div>
+      <div class="row">
+        <span>Platform: 63836</span>
+        <span id="statusText">Tayyor</span>
+      </div>
     </div>
 
     <div class="card">
-      <button id="sendBtn" type="button">Botga qaytish</button>
-      <div class="row">
-        <span>URL: Pages</span>
-        <span id="statusText">Tayyor</span>
-      </div>
+      <button id="closeBtn" class="secondary" type="button">Botga qaytish</button>
     </div>
   </div>
 
   <script>
+    const ADSGRAM_BLOCK_ID = "68955";
     const tg = window.Telegram && window.Telegram.WebApp;
+
+    const statusEl = document.getElementById("statusText");
+    const rewardBtn = document.getElementById("rewardBtn");
+    const closeBtn = document.getElementById("closeBtn");
+
     if (tg) {
       tg.ready();
       tg.expand();
@@ -111,12 +129,60 @@
       document.getElementById("userBadge").textContent = "Brauzer rejimi (Telegram tashqarisida)";
     }
 
-    document.getElementById("sendBtn").addEventListener("click", () => {
+    function makeNonce() {
+      if (window.crypto && crypto.randomUUID) {
+        return crypto.randomUUID().replace(/-/g, "");
+      }
+      return `${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+    }
+
+    const AdController = window.Adsgram && window.Adsgram.init
+      ? window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID })
+      : null;
+
+    rewardBtn.addEventListener("click", async () => {
+      if (!tg) {
+        statusEl.textContent = "Faqat Telegram ichida ishlaydi";
+        return;
+      }
+      if (!AdController) {
+        statusEl.textContent = "AdsGram SDK yuklanmadi";
+        return;
+      }
+
+      rewardBtn.disabled = true;
+      statusEl.textContent = "Reklama ochilmoqda...";
+
+      try {
+        const result = await AdController.show();
+        if (result && result.done === false) {
+          statusEl.textContent = "Reklama oxirigacha ko‘rilmadi";
+          rewardBtn.disabled = false;
+          return;
+        }
+
+        const payload = {
+          action: "adsgram_reward",
+          block_id: ADSGRAM_BLOCK_ID,
+          nonce: makeNonce(),
+          ts: Math.floor(Date.now() / 1000)
+        };
+
+        statusEl.textContent = "Botga yuborilmoqda...";
+        tg.sendData(JSON.stringify(payload));
+        tg.close();
+      } catch (err) {
+        statusEl.textContent = "Bekor qilindi yoki xato";
+        rewardBtn.disabled = false;
+      }
+    });
+
+    closeBtn.addEventListener("click", () => {
       if (tg) {
-        tg.sendData(JSON.stringify({ action: "mini_app_opened" }));
+        tg.sendData(JSON.stringify({ action: "mini_app_opened", nonce: makeNonce() }));
         tg.close();
       } else {
-        document.getElementById("statusText").textContent = "Faqat Telegram ichida yopiladi";
+        statusEl.textContent = "Faqat Telegram ichida yopiladi";
       }
     });
   </script>
